@@ -1,0 +1,10 @@
+version: "1"
+project: xpay
+description: Extension XCore de paiement Stripe
+
+maintainers:
+  - name: traoreera
+    github: traoreera
+    role: Lead Maintainer
+
+contributors: []

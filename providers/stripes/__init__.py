@@ -40,7 +40,7 @@ import logging
 from typing import Any, Callable
 
 import stripe as _stripe
-from .config import  _normalize_event
+from .config import _normalize_event, as_dict, period_end
 from xcore.sdk import get_logger
 
 from ..base import (
@@ -173,7 +173,7 @@ class StripeProvider(PaymentProvider):
         # product_id est un identifiant Stripe (prod_xxx), fourni par xlicense
         # (source de vérité). On règle le paiement sur le prix par défaut du
         # produit : aucun catalogue local n'est nécessaire.
-        product = await _stripe.Product.retrieve_async(product_id)
+        product = as_dict(await _stripe.Product.retrieve_async(product_id))
         price_id = product.get("default_price")
         if not price_id:
             raise ValueError(
@@ -210,7 +210,7 @@ class StripeProvider(PaymentProvider):
             active=True, limit=100, expand=["data.default_price"]
         )
         catalog: list[dict[str, Any]] = []
-        for prod in resp.data:
+        for prod in map(as_dict, resp.data):
             price = prod.get("default_price")
             if isinstance(price, dict):
                 price_id = price.get("id")
@@ -230,7 +230,7 @@ class StripeProvider(PaymentProvider):
         self._require_ready()
 
         session = await _stripe.checkout.Session.retrieve_async(session_id)
-        d = session.to_dict() if hasattr(session, "to_dict") else dict(session)
+        d = as_dict(session)
         paid = d.get("payment_status") == "paid"
         # Les métadonnées de la SESSION sont rendues telles quelles : c'est par elles que l'appelant
         # reconnaît ce qui a été acheté (pour qui, quel article), et c'est la seule chose qu'il puisse
@@ -300,7 +300,7 @@ class StripeProvider(PaymentProvider):
         self._require_ready()
 
         price = await _stripe.Price.retrieve_async(price_id)
-        d = price.to_dict() if hasattr(price, "to_dict") else dict(price)
+        d = as_dict(price)
         recurring = d.get("recurring") or {}
         amount = d.get("unit_amount")
         return {
@@ -333,7 +333,7 @@ class StripeProvider(PaymentProvider):
             active=True,
             subscription_id=sub.id,
             customer_id=sub.customer,
-            current_period_end=sub.current_period_end,
+            current_period_end=period_end(as_dict(sub)),
             cancel_at_period_end=sub.cancel_at_period_end,
             metadata={"stripe_status": sub.status},
         )
@@ -357,7 +357,7 @@ class StripeProvider(PaymentProvider):
             active=sub.status == "active",
             subscription_id=sub.id,
             customer_id=sub.customer,
-            current_period_end=sub.current_period_end,
+            current_period_end=period_end(as_dict(sub)),
             cancel_at_period_end=sub.cancel_at_period_end,
             metadata={"stripe_status": sub.status},
         )
