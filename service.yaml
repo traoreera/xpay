@@ -1,0 +1,8 @@
+name: xpay
+version: "1.0.0"
+entry_class: service:PayProvider
+description: >
+  Extension XCore de paiement Stripe : paiements uniques, abonnements,
+  portail client et vérification des webhooks. Requise par le plugin xpayproxy.
+homepage: https://github.com/traoreera/xpay
+repository: https://github.com/traoreera/xpay

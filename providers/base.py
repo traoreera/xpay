@@ -69,7 +69,7 @@ class WebhookEvent:
     """Événement webhook normalisé (indépendant du provider)."""
     event_type: str          # ex: "payment.succeeded", "subscription.cancelled"
     provider: str            # "stripe", "paypal"…
-    raw: Any                 # objet original du provider
+    raw: Any                 # événement complet du provider (dict pour Stripe)
     data: dict[str, Any] = field(default_factory=dict)
 
 

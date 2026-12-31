@@ -1,0 +1,2 @@
+# xcore fournit déjà fastapi, pydantic et pyyaml.
+stripe==17.2.0
